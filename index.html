@@ -3,8 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#15141a">
 <meta name="apple-mobile-web-app-title" content="Closet">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.PNG">
 <title>Closet</title>
 <style>
 :root{color-scheme:dark;--bg:#000;--tile:#19181d;--line:#2c2a33;--ink:#f4f2f7;--dim:#938f9e;--hi:#cbbfff}
@@ -38,6 +39,31 @@ nav button{flex:1;background:none;border:0;color:var(--dim);font-size:12px;paddi
 .stat img{width:40px;height:50px;object-fit:contain}.stat span:nth-child(2){flex:1}
 .meter{height:6px;background:var(--hi);border-radius:3px;margin-top:4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}.chips button{white-space:nowrap}a{color:var(--hi)}
+
+:root{--bg:#15141a;--tile:#1b1a21;--up:6px 6px 16px #0b0a0e,-4px -4px 12px #23222c;--in:inset 3px 3px 8px #0d0c11,inset -2px -2px 6px #27262f;--glass:linear-gradient(145deg,#ffffff14,#ffffff05);--edge:#ffffff17}
+html{background:var(--bg)}
+body{position:relative;height:100dvh;overflow:hidden;font-size:16px;background:radial-gradient(90% 45% at 0 0,#7d63d955,transparent 70%),radial-gradient(80% 40% at 100% 55%,#3f7fb833,transparent 70%),var(--bg)}
+@media(display-mode:standalone){body{height:100vh}}
+main{height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 128px}
+h1{font-size:31px}h2{font-size:20px;margin:32px 0 16px}small,.note{font-size:13px}label{margin:16px 0 8px}
+.bar{margin-bottom:24px}.row{gap:16px;margin:16px 0}.grid{gap:16px 8px}.grid>.note{grid-column:1/-1}
+button,select,.btn,input:not([type=checkbox]){min-height:48px;border:1px solid var(--edge);border-radius:16px;box-shadow:var(--up);text-align:center}
+button:active,.btn:active{box-shadow:var(--in)}
+input:not([type=checkbox]),select{box-shadow:var(--in);text-align:left}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%}
+.go{background:linear-gradient(145deg,#ddd3ff,#b7a3fa);color:#15111f}
+.tile,.flat,.warn,.card{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--up)}
+.tile{border-radius:16px}.tile.on{border-color:var(--hi)}.flat,.warn,.card{padding:16px}
+.chips{flex-wrap:wrap;gap:8px;overflow:visible;padding:8px 0 16px}.chips button{flex:none;padding:8px 16px}
+.cal{gap:4px}.day{aspect-ratio:3/4;border-radius:8px;background:var(--glass);min-width:0}.day.on{border-color:var(--hi)}.day.plan{border:1.5px dashed var(--hi)}
+.seg{display:flex;gap:8px;padding:4px;border-radius:24px;box-shadow:var(--in);margin-bottom:24px}.seg button{flex:1;background:none;border:0;box-shadow:none}.seg .go{background:var(--hi)}
+.week{display:flex;align-items:center;gap:8px;padding:8px 16px;margin-bottom:8px;min-height:80px;border-radius:16px}.week b{width:64px}.week img{width:48px;height:64px;object-fit:cover;border-radius:8px}.week.on{border-color:var(--hi)}
+.card{display:block;width:100%;text-align:left;margin-bottom:16px;color:var(--ink)}button.card{text-align:left;padding:24px}.card strong{display:block;font-size:20px}.card span{color:var(--dim);font-size:13px}button.card.go span{color:#3b3157}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0;text-align:center}.trio .card{margin:0;padding:16px 8px}
+nav{position:absolute;left:16px;right:16px;bottom:max(8px,calc(env(safe-area-inset-bottom) - 16px));padding:8px;gap:4px;border:1px solid var(--edge);border-radius:32px;background:#201f28b3;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 8px 32px #0009}
+nav button{min-width:0;padding:8px 0;box-shadow:none;border:0;border-radius:24px}nav button.sel{box-shadow:var(--in)}
+#sheet{position:absolute;padding-left:16px;padding-right:16px;background:radial-gradient(90% 40% at 100% 0,#7d63d944,transparent 70%),var(--bg)}
+@media(prefers-reduced-motion:no-preference){.l{animation:l .2s}.r{animation:r .2s}@keyframes l{from{opacity:.3;translate:32px}}@keyframes r{from{opacity:.3;translate:-32px}}}
 </style></head><body>
 <main id="main"></main><div id="sheet" hidden></div><nav id="nav"></nav>
 <script>
@@ -83,13 +109,27 @@ const due=items.length&&Date.now()-S.backup>14*864e5;
 return head('Closet','<button data-a="settings">Settings</button>')+(due?`<div class="warn">${S.backup?'Your last backup is over 2 weeks old.':'You have no backup yet.'} <button class="go" data-a="export">Back up now</button></div>`:'')+
 `<div class="row"><select data-f="cat">${opts(S.cats,F.cat,'All types')}</select><select data-f="color">${opts(COLORS,F.color,'All colors')}</select><select data-f="sort">${[['new','Newest'],['most','Most worn'],['least','Least worn'],['high','Cost/wear high'],['low','Cost/wear low']].map(([v,n])=>`<option value="${v}" ${F.sort===v?'selected':''}>${n}</option>`).join('')}</select></div>`+
 (l.length?`<div class="grid">${l.map(i=>tile(i,'item',F.sort==='new'?i.name:wears(i)+'× · '+money(cpw(i)))).join('')}</div>`:`<p class="note">${items.length?'Nothing matches these filters.':'Your closet is empty. Tap Add to put in your first piece.'}</p>`)},
-Add(){return head('Add')+`<div class="row"><button class="go" data-a="item">New item</button></div><div class="row"><button data-a="log">Log an outfit</button></div>`},
-Calendar(){const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate();
-let c='SMTWTFS'.split('').map(d=>`<div class="note">${d}</div>`).join('')+'<div></div>'.repeat(first.getDay());
-for(let d=1;d<=n;d++){const k=calM+'-'+String(d).padStart(2,'0'),ls=logs.filter(l=>l.date===k),l=ls.find(x=>x.photo)||ls[0],img=l&&(l.photo||byId(items,l.items[0])?.img);
+Add(){const n=logs.filter(l=>l.date===today()&&l.status==='worn').length,recent=[...items].sort((a,b)=>b.id.localeCompare(a.id)).slice(0,6);
+const card=(a,t,d,c='')=>`<button class="card ${c}" data-a="${a}"><strong>${t}</strong><span>${d}</span></button>`;
+return head('Add')+card('log',n?'Log another outfit':'What are you wearing today?',n?n+' logged today':'Pick pieces and add your photo','go')+card('item','New item','Add a flat lay with price and details')+card('outfit','Build an outfit','Save a look or plan it for later')+
+`<div class="trio">${[[items.length,'Items'],[outfits.length,'Outfits'],[logs.filter(l=>l.status==='worn').length,'Days logged']].map(([v,t])=>`<div class="card"><strong>${v}</strong><span>${t}</span></div>`).join('')}</div>`+
+`<h2>Recently added</h2>${recent.length?`<div class="grid">${recent.map(i=>tile(i,'item')).join('')}</div>`:'<p class="note">Your newest pieces will show up here.</p>'}`},
+Calendar(){const week=S.calV==='week',[y,m,dd]=selDay.split('-').map(Number);
+const seg=`<div class="seg">${['week','month'].map(v=>`<button class="${(v==='week')===week?'go':''}" data-a="view" data-v="${v}">${v==='week'?'Week':'Month'}</button>`).join('')}</div>`;
+const arrows='<span><button data-a="month" data-v="-1" aria-label="Previous">‹</button> <button data-a="month" data-v="1" aria-label="Next">›</button></span>';
+const thumb=l=>l.photo||byId(items,l.items[0])?.img;
+let title,c='';
+if(week){const start=new Date(y,m-1,dd-new Date(y,m-1,dd).getDay()),f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+title=f(start)+' – '+f(new Date(start.getFullYear(),start.getMonth(),start.getDate()+6));
+for(let n=0;n<7;n++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+n),k=ymd(d),ls=logs.filter(l=>l.date===k);
+c+=`<div class="tile week ${k===selDay?'on':''}" data-a="day" data-v="${k}"><b>${d.toLocaleDateString('en-US',{weekday:'short'})} ${d.getDate()}</b>${ls.slice(0,4).map(l=>thumb(l)?`<img class="${l.status==='planned'?'plan':''}" src="${thumb(l)}" alt="">`:'').join('')||'<span class="note">Nothing yet</span>'}</div>`}}
+else{const first=new Date(y,m-1,1),n=new Date(y,m,0).getDate();title=first.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+c='SMTWTFS'.split('').map(d=>`<div class="note">${d}</div>`).join('')+'<div></div>'.repeat(first.getDay());
+for(let d=1;d<=n;d++){const k=calM+'-'+String(d).padStart(2,'0'),ls=logs.filter(l=>l.date===k),l=ls.find(x=>x.photo)||ls[0],img=l&&thumb(l);
 c+=`<div class="day ${l&&ls.every(x=>x.status==='planned')?'plan':''} ${k===selDay?'on':''}" data-a="day" data-v="${k}">${img?`<img class="${l.photo?'':'c'}" src="${img}" alt="">`:''}<b>${d}</b></div>`}
+c=`<div class="cal">${c}</div>`}
 const day=logs.filter(l=>l.date===selDay);
-return head(first.toLocaleDateString('en-US',{month:'long',year:'numeric'}),'<span><button data-a="month" data-v="-1" aria-label="Previous month">‹</button> <button data-a="month" data-v="1" aria-label="Next month">›</button></span>')+`<div class="cal">${c}</div><h2>${selDay}</h2>`+
+return head(week?'Week':title,arrows)+seg+(week?`<p class="note">${title}</p>`:'')+c+`<h2>${new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</h2>`+
 day.map(l=>`${l.photo?`<img class="photo" src="${l.photo}" alt="Outfit photo">`:''}${flat(l.items)}<div class="row">${l.status==='planned'&&l.date<=today()?`<button class="go" data-a="confirm" data-v="${l.id}">I wore this</button>`:''}<button data-a="log" data-v="${l.id}">${l.status==='planned'?'Edit plan':'Edit'}</button></div>`).join('')+
 `<div class="row"><button data-a="log">${selDay>today()?'Plan':'Log'} an outfit</button></div>`},
 Outfits(){return head('Outfits','<button class="go" data-a="outfit">Build</button>')+(outfits.length?`<div class="grid two">${outfits.map(o=>`<div class="tile" data-a="outfit" data-v="${o.id}">${flat(o.items)}<small>${esc(o.name)}</small></div>`).join('')}</div>`:'<p class="note">No saved outfits yet. Tap Build to put one together.</p>')},
@@ -127,7 +167,7 @@ async function getRate(force){if(!force&&(S.manual||S.rateDate===today()))return
 
 /* actions */
 const A={
-tab(t){tab=t;render();scrollTo(0,0)},close,settings(){D=null;settings()},
+tab(t){tab=t;render();$('main').scrollTop=0},async view(v){S.calV=v;await saveS();render()},close,settings(){D=null;settings()},
 async cur(){S.cur=S.cur==='USD'?'CNY':'USD';await saveS();render();if(!$('sheet').hidden)settings()},
 item(id){D={kind:'item',...(byId(items,id)||{id:uid(),name:'',cat:S.cats[0],color:'black',brand:'',price:'',cur:S.cur,date:today(),img:''})};itemForm()},
 async paste(){try{for(const c of await navigator.clipboard.read()){const t=c.types.find(t=>t.startsWith('image/'));if(t){const img=await compress(await c.getType(t));keep();D.img=img;return itemForm()}}alert('No image copied.')}catch(e){alert('Paste was not allowed. Use Choose photo instead.')}},
@@ -145,8 +185,8 @@ outfit(id){const o=byId(outfits,id);D={kind:'outfit',id:o?.id||uid(),name:o?.nam
 async saveOutfit(stay){keep();if(!D.items.length){alert('Tap at least one item.');return false}const o={id:D.id,name:D.name.trim()||'Outfit '+(outfits.length+1),items:D.items};await put('outfits',o);outfits=outfits.filter(x=>x.id!==o.id).concat(o);if(stay!==true)close();return true},
 async plan(){keep();const date=D.date,id=D.id,ids=[...D.items];if(!date)return alert('Choose a date.');if(!await A.saveOutfit(true))return;D={kind:'log',id:uid(),date,items:ids,photo:'',outfit:id,worn:date<=today(),save:false,name:''};$('sheet').scrollTop=0;logForm()},
 async delOutfit(){if(!confirm('Delete this outfit? Logged days stay.'))return;await del('outfits',D.id);outfits=outfits.filter(x=>x.id!==D.id);close()},
-day(k){selDay=k;render()},
-month(n){const [y,m]=calM.split('-').map(Number);calM=ymd(new Date(y,m-1+Number(n),1)).slice(0,7);selDay=calM+'-01';render()},
+day(k){selDay=k;calM=k.slice(0,7);render()},
+month(n){const [y,m,d]=selDay.split('-').map(Number);selDay=ymd(S.calV==='week'?new Date(y,m-1,d+7*n):new Date(y,m-1+Number(n),1));calM=selDay.slice(0,7);render()},
 idle(d){idle=+d;render()},
 fetch(){getRate(true)},
 async setRate(){const v=+$('rate').value;if(!(v>0))return alert('Enter a number above 0.');Object.assign(S,{rate:v,rateDate:today(),manual:true});await saveS();settings()},
@@ -166,6 +206,12 @@ else if(t.hasAttribute('data-import')&&t.files[0]){try{const b=JSON.parse(await 
 if(!confirm(`Replace everything on this phone with this backup (${b.items.length} items)?`))return;
 await tx(['items','outfits','logs','meta'],x=>{for(const s of ['items','outfits','logs']){const st=x.objectStore(s);st.clear();b[s].forEach(o=>st.put(o))}x.objectStore('meta').put({...b.meta,id:'set'})});await load();close()}catch(err){alert('That file is not a valid Closet backup.')}}});
 
+let T=null;
+document.addEventListener('touchstart',e=>{const p=e.touches[0];T=e.touches.length===1&&$('sheet').hidden&&!e.target.closest('input,select,nav')&&p.clientX>24&&p.clientX<innerWidth-24?{x:p.clientX,y:p.clientY,t:Date.now()}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!T)return;const p=e.changedTouches[0],x=p.clientX-T.x,y=p.clientY-T.y,quick=Date.now()-T.t<600;T=null;
+if(!quick||Math.abs(x)<100||Math.abs(x)<2.5*Math.abs(y))return;
+const order=['Calendar','Closet','Add','Outfits','Stats'],next=order[order.indexOf(tab)+(x<0?1:-1)];if(!next)return;A.tab(next);
+const el=$('main');el.className='';void el.offsetWidth;el.className=x<0?'l':'r'},{passive:true});
 const open=indexedDB.open('closet',1);
 open.onupgradeneeded=()=>['items','outfits','logs','meta'].forEach(s=>open.result.createObjectStore(s,{keyPath:'id'}));
 open.onerror=()=>$('main').textContent='Could not open storage. Turn off Private Browsing and reload.';
